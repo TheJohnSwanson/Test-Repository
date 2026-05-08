@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 700px; margin: 2rem auto; padding: 1rem;">
+    <h1>Hello</h1>
+    <button id="button">Button</button>
+    <ul id="itemList"></ul>
+    <button id="button2">Click here to see message</button>
+    <p id="message"></p>
+    <script>
+        const button = document.getElementById("button")
+        const list = document.getElementById("itemList");
+        const button2 = document.getElementById("button2")
+
+        // Clear items on page load
+        list.innerHTML = "";
+        button2.addEventListener("click", async() =>{
+            const response = await fetch('/api/message')
+            const jsonmessage = await response.json();
+            const message = document.getElementById("message")
+            message.innerHTML= jsonmessage.message
+        })
+
+        button.addEventListener("click", async () => {
+            try {
+                // Call your own backend on the same server
+                const response = await fetch("/api/stuff");
+                console.log("Response status:", response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log("Data received:", data);
+
+                // Clear the existing list
+                list.innerHTML = "";
+
+                // Render each item as an <li>
+                data.forEach(item => {
+                    const li = document.createElement("li");
+                    li.textContent = `${item.id}. ${item.name}`;
+                    list.appendChild(li);
+                });
+            } catch (error) {
+                console.error("Error fetching items:", error);
+                list.innerHTML = `<li style="color: red;">Error: ${error.message}</li>`;
+            }})
+    </script>
+</body>
+
+</html>
